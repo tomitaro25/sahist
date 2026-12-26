@@ -1,60 +1,28 @@
 /**
- * Șahist — Service Worker v3
- * Activ doar pe HTTP(S) (GitHub Pages etc.), nu pe file://.
- * Răspunde la mesajul SKIP_WAITING pentru preluare imediată.
+ * Șahist — service worker. La fiecare versiune publicată se schimbă VERSION.
+ * Motorul Stockfish stă într-un cache separat, ca să nu se descarce din nou la fiecare actualizare.
  */
-
-const CACHE = 'sahist-v7';
-const ASSETS = [
-  './',
-  './index.html',
-  './chess-engine.js',
-  './engine-local.js',
-  './storage.js',
-  './manifest.json',
-  './config.json',
-  './engine-stockfish.js',
-  './lessons-data.js',
-  './lessons-ui.js'
-];
+const VERSION = 'sahist-v8';
+const ENGINE = 'sahist-engine-18';
+const ASSETS = ['./', 'index.html', 'manifest.json', 'css/app.css',
+  'js/theme.js', 'js/rules.js', 'js/store.js', 'js/pieces.js', 'js/engine.js', 'js/sound.js', 'js/board.js', 'js/data-lessons.js', 'js/data-puzzles.js',
+  'js/ui.js', 'js/play.js', 'js/review.js', 'js/puzzles.js', 'js/learn.js', 'js/progress.js', 'js/app.js',
+  'assets/archivo-latin.woff2', 'assets/archivo-latin-ext.woff2', 'assets/icon.svg', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(
-    caches.open(CACHE)
-      .then(c => c.addAll(ASSETS))
-      .then(() => self.skipWaiting())
-  );
+  // cache: 'reload' ocolește cache-ul HTTP: altfel se pot amesteca fișiere vechi cu noi
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))));
 });
-
 self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(
-        keys.filter(k => k !== CACHE).map(k => caches.delete(k))
-      ))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('sahist-') && k !== VERSION && k !== ENGINE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-
-// Preia controlul imediat când pagina cere (SKIP_WAITING message)
-self.addEventListener('message', e => {
-  if (e.data?.type === 'SKIP_WAITING') self.skipWaiting();
-});
-
+self.addEventListener('message', e => { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });
 self.addEventListener('fetch', e => {
-  if (e.request.url.includes('api.anthropic.com')) {
-    e.respondWith(fetch(e.request));
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (u.pathname.includes('/stockfish/')) {
+    e.respondWith(caches.open(ENGINE).then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
     return;
   }
-  e.respondWith(
-    caches.match(e.request).then(cached => {
-      if (cached) return cached;
-      return fetch(e.request).then(res => {
-        if (res && res.status === 200 && res.type === 'basic') {
-          caches.open(CACHE).then(c => c.put(e.request, res.clone()));
-        }
-        return res;
-      });
-    })
-  );
+  e.respondWith(caches.open(VERSION).then(c => c.match(e.request.mode === 'navigate' ? 'index.html' : e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
 });

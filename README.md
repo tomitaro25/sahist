@@ -1,87 +1,67 @@
-# ♟ Șahist
+# Șahist
 
-**Învaţă şah. Joacă şah.**
+**Învață șah. Joacă șah.** Aplicație web în limba română, fără cont, fără reclame, care merge și fără internet după prima deschidere.
 
-Aplicație web progresivă (PWA) pentru a juca șah direct în browser — fără instalare, fără cont, fără reclame. Funcționează pe orice device cu browser modern: PC, telefon, tabletă.
+Live: https://tomitaro25.github.io/sahist/
 
----
+## Ce face
 
-## Cum se folosește
+- **Joacă**: 8 adversari, de la „Pionul” (începător) la Stockfish la putere maximă, plus partidă în doi pe același dispozitiv. Partida rămâne salvată la închiderea paginii.
+- **Analiză după partidă**: graficul partidei, precizia, greșelile marcate și mutarea mai bună. Greșelile tale devin probleme de rezolvat. Se pot adăuga și partide din PGN.
+- **Probleme**: câte zece, pe 5 niveluri și pe teme; ce greșești revine la intervale. Separat, un joc de 30 de secunde pentru coordonate.
+- **Învață**: 38 de lecții (primii pași, tactici, finaluri jucate contra motorului, deschideri întâi ghidat, apoi din memorie).
+- **Progres**: zile la rând, scor pe adversari, copie de siguranță într-un fișier.
+- Temă luminoasă sau întunecată, două table, notație română (Cf3) sau internațională (Nf3), joc din tastatură.
 
-1. Descarcă sau clonează repository-ul
-2. Deschide `index.html` direct în browser (dublu-click)
-3. Apasă **⚙ Setări** pentru a alege culoarea și a porni un joc nou
+Datele stau doar în browser (`localStorage`, chei cu prefixul `sahist`).
 
-Nu este nevoie de server, build step sau conexiune la internet după prima încărcare.
-
----
-
-## Funcționalități (v1)
-
-- **Tabla SVG** — scalabilă perfect pe orice ecran
-- **Mutări legale complete** — en passant, roque, promovare pion, șah/mat/pat
-- **Adversar local (Începător)** — capturează piesele disponibile, altfel alege aleatoriu; delay realist pentru naturalețe
-- **Alege culoarea** — joci cu Alb sau cu Negru (calculatorul mută primul dacă ești Negru)
-- **Evidențiere mutări** — puncte verzi pentru mutări disponibile, inel pentru capturi posibile
-- **Undo** — retrage ultima pereche de mutări (a ta + a calculatorului)
-- **Flip board** — întoarce tabla pentru perspectiva cealaltă
-- **Promovare pion** — selector vizual la atingerea ultimei linii
-- **Statistici persistente** — victorii/înfrângeri/egaluri salvate în localStorage
-- **PWA** — instalabil, funcționează offline
-
----
-
-## Structura proiectului
+## Structura
 
 ```
-sahist/
-├── index.html          # UI complet (board SVG, panouri, overlay setări)
-├── chess-engine.js     # Motor de șah: generare mutări, FEN, validare
-├── engine-local.js     # Adversar local (nivel Începător)
-├── storage.js          # Persistență localStorage (setări, statistici, istoric)
-├── manifest.json       # PWA manifest
-├── sw.js               # Service Worker (cache offline)
-└── README.md
+index.html, manifest.json, sw.js
+css/app.css
+js/rules.js           regulile: mutări, FEN, SAN, PGN, remize
+js/engine.js          adversarii și legătura cu Stockfish (Web Worker)
+js/store.js           datele salvate și preluarea celor din v7
+js/board.js, pieces.js, ui.js, sound.js, theme.js
+js/play.js, review.js, puzzles.js, learn.js, progress.js    ecranele
+js/data-lessons.js, data-puzzles.js                         conținutul
+js/app.js             adresele (#/joaca, #/probleme, ...) și pornirea
+assets/               fontul Archivo și pictogramele
+stockfish/            Stockfish 18 lite (WASM)
+tools/                testele
 ```
 
-Arhitectura este **modulară** — fiecare fișier are un singur rol, ușor de extins:
+JavaScript simplu, fără framework și fără pas de build. `index.html` se deschide și direct din fișier, dar Stockfish, instalarea și modul offline cer un server (de exemplu `python3 -m http.server`).
 
-- `chess-engine.js` nu știe nimic despre UI
-- `engine-local.js` primește engine-ul ca parametru, nu e cuplat cu UI
-- `storage.js` centralizează tot ce ține de persistență
+## Teste
 
----
+```bash
+node tools/check-content.js
+```
 
-## Roadmap (planificat)
+Verifică toate lecțiile și problemele: poziții legale, mutări legale, maturi reale.
 
-### v2 — Deschideri
-- Modul teoretic pentru 10–15 deschideri clasice (Italiană, Siciliană, Ruy Lopez etc.)
-- Drill mode: aplica joacă albul, utilizatorul trebuie să urmeze teoria
+```bash
+node tools/test-e2e.js
+```
 
-### v3 — Niveluri și AI
-- Nivel Intermediar: heuristică bazată pe material + control centru
-- Integrare API (cheie proprie): adversar puternic via model AI
-- Trei trepte: Începător (local) → Intermediar (local) → Expert (AI cu API key)
+Parcurge aplicația în Chromium (cere Playwright). Se poate da un filtru: `node tools/test-e2e.js "^lecții"`. Testul de actualizare din v7 cere `OLD=` cu calea unei copii a versiunii vechi.
 
-### v4 — Analiză
-- Modul de analiză post-partidă
-- Detectarea greșelilor și momentelor-cheie
+## Publicare
 
----
+GitHub Pages servește ramura `main`. La orice schimbare se crește `VERSION` din `sw.js` (și versiunea afișată în Setări); altfel telefoanele care au deja aplicația nu primesc noutățile. `ENGINE` se schimbă doar când se înlocuiește Stockfish.
 
-## Tehnic
+## Ultimul audit
 
-- **Zero dependențe** — JavaScript pur, fără framework, fără npm
-- **FEN** — stare internă stocată în format FEN standard
-- **Notație algebrică** — istoricul mutărilor în notație standard (e4, Nf3, O-O etc.)
-- **localStorage** — date prefixate cu `sahist_` pentru a evita conflicte
+**26 decembrie 2026**, nivel „lucru”, doi auditori independenți (Folosire și Tehnic) pe v7, apoi un al treilea pe v8.
 
----
+- Reparat în v8: rocada și en passant stricau tabla cu Stockfish; nivelurile 3–5 umpleau istoricul cu mutări fantomă; nivelurile 6–9 ignorau puterea aleasă; după actualizare aplicația nu mai pornea offline; partida se pierdea la reîncărcare; lipseau remiza prin repetare și cea prin material insuficient; trei lecții aveau poziții imposibile, iar cel puțin cinci susțineau lucruri false; nu se putea juca din tastatură.
+- Rămas deschis: neverificat pe un telefon Android real și cu TalkBack; puterea nivelurilor 1–3 e ordonată prin meciuri între ele, nu măsurată în Elo.
 
-## Licență
+## Licențe
 
-MIT — folosește, modifică, redistribuie liber.
-
----
-
-*Dedicat tuturor care redescoperă șahul.*
+- Aplicația: MIT.
+- [Stockfish.js 18](https://github.com/nmrugg/stockfish.js): GPLv3, textul în `stockfish/LICENTA-GPLv3.txt`.
+- Fontul Archivo: SIL OFL 1.1, textul în `assets/archivo-LICENSE.txt`.
+- Problemele sunt generate pentru această aplicație din partide jucate de Stockfish; piesele sunt desenate pentru ea.

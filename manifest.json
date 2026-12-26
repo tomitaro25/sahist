@@ -1,17 +1,22 @@
 {
   "name": "Șahist",
   "short_name": "Șahist",
-  "description": "Învaţă şah, joacă şah.",
+  "description": "Joacă șah, învață din greșelile tale și rezolvă probleme.",
+  "id": "./index.html",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#1a1a1f",
-  "theme_color": "#1a1a1f",
-  "orientation": "any",
+  "background_color": "#eaefe8",
+  "theme_color": "#eaefe8",
   "lang": "ro",
-  "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
-  ],
   "categories": ["games", "education"],
-  "screenshots": []
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Zece probleme", "url": "./index.html#/probleme/azi" },
+    { "name": "Învață", "url": "./index.html#/invata" }
+  ]
 }
