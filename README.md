@@ -1,6 +1,6 @@
 # Șahist
 
-**Învață șah. Joacă șah.** Aplicație web în limba română, fără cont, fără reclame, care merge și fără internet după prima deschidere.
+**Învață șah. Joacă șah.** Aplicație web în limba română, fără cont, fără reclame. După prima deschidere merge și fără internet; motorul Stockfish (7 MB, pentru adversarii 3–8 și analiză) se descarcă la prima folosire, apoi rămâne pe dispozitiv.
 
 Live: https://tomitaro25.github.io/sahist/
 
@@ -56,7 +56,7 @@ GitHub Pages servește ramura `main`. La orice schimbare se crește `VERSION` di
 
 **26 decembrie 2026**, nivel „lucru”, doi auditori independenți (Folosire și Tehnic) pe v7, apoi un al treilea pe v8.
 
-- Reparat în v8: rocada și en passant stricau tabla cu Stockfish; nivelurile 3–5 umpleau istoricul cu mutări fantomă; nivelurile 6–9 ignorau puterea aleasă; după actualizare aplicația nu mai pornea offline; partida se pierdea la reîncărcare; lipseau remiza prin repetare și cea prin material insuficient; trei lecții aveau poziții imposibile, iar cel puțin cinci susțineau lucruri false; nu se putea juca din tastatură.
+- Reparat în v8: rocada și en passant stricau tabla cu Stockfish; nivelurile 3–5 umpleau istoricul cu mutări fantomă; nivelurile 6–9 ignorau puterea aleasă; după actualizare aplicația nu mai pornea offline; partida se pierdea la reîncărcare; lipseau remiza prin repetare și cea prin material insuficient; trei lecții aveau poziții imposibile, iar cel puțin cinci susțineau lucruri false; nu se putea juca din tastatură. Verificatorul v8 a mai găsit, și s-au reparat: promovarea prin atingere pe telefon, copii de siguranță stricate sau ostile, `localStorage` blocat sau plin, PGN-uri neobișnuite.
 - Rămas deschis: neverificat pe un telefon Android real și cu TalkBack; puterea nivelurilor 1–3 e ordonată prin meciuri între ele, nu măsurată în Elo.
 
 ## Licențe

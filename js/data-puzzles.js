@@ -136,7 +136,6 @@ window.PUZZLES = [
 {"f":"1rq2rk1/p2nbpp1/bpP2n2/3pp1Np/5P1P/PNP1PBP1/1P3K2/R1BQ3R w - - 0 19","m":"c6d7","l":"e6e5","t":"promovare","d":2,"id":"sxvo3gw"},
 {"f":"2r3k1/p7/8/3p4/3p4/4BP1P/pP2RRP1/6K1 b - - 1 38","m":"a2a1q g1h2 d4e3","l":"e1e2","t":"promovare","d":2,"id":"sa3kerg"},
 {"f":"1n3k1r/r3p1b1/4bP2/2Ppn1P1/PP3B2/2P2B2/5K2/R7 w - - 3 35","m":"f6g7 f8g7 f4e5","l":"f7e6","t":"promovare","d":2,"id":"s5pr20d"},
-{"f":"3r2k1/8/5p2/1p2p3/1P2P1P1/P2r3P/3Q2K1/R7 b - - 2 49","m":"d3d2 g2g3 d8d3 g3h4 d2h2 g4g5 h2h3 h4g4 d3g3","l":"e3d2","t":"combinatie","d":3,"id":"s1izexu6"},
 {"f":"2r2k2/R5Rp/5pp1/8/3p2P1/3r3P/P5K1/8 b - - 9 48","m":"c8c2 g2f1 d3d1","l":"h2g2","t":"mat2","d":3,"id":"so0u5ay"},
 {"f":"1qb1rk2/4bpp1/1p2pN2/1P2n3/4N1P1/4n2P/1PP2P2/r1BR2K1 b - - 3 28","m":"e5f3 g1h1 b8h2","l":"e1d1","t":"mat2","d":3,"id":"s1a6bkmv"},
 {"f":"r5k1/5pb1/5npp/2p5/1pP1q3/1P6/1NQ2RPP/1Nn4K b - - 1 30","m":"e4e1 f2f1 e1f1","l":"f1f2","t":"mat2","d":3,"id":"s15x1q6g"},

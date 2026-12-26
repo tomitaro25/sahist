@@ -83,12 +83,12 @@
         pips(S.length, k); list();
         if (k >= S.length) { fin(); return; }
         if ((k % 2 === 0) === (l.side === 'w')) { busy = false; board.enable(l.side); if (!blind) board.arrows([uci(g.parse(S[k])).slice(0, 4)], 'blue'); }
-        else { busy = true; board.enable(null); later(() => { const r = g.move(g.parse(S[k])); k++; board.show(g); board.clear(); sfxMove(r, g.status()); if (!blind && l.notes[k]) msg(`<b>${nm(k - 1)}</b> ${l.notes[k]}`); else say(speak(r)); turn(); }, blind ? 500 : k ? 1100 : 700); }
+        else { busy = true; board.enable(null); later(() => { const r = g.move(g.parse(S[k])); k++; board.show(g); board.clear(); sfxMove(r, g.status()); if (!blind && l.notes[k]) msg(`<b>${nm(k - 1)}</b> ${fmtText(l.notes[k])}`); else say(speak(r)); turn(); }, blind ? 500 : k ? 1100 : 700); }
       };
       canMove = u => {
         if (busy) return; const w = uci(g.parse(S[k])), r = g.move(u);
         if (u !== w) { slips++; busy = true; board.show(g); board.marks({ [u.slice(2, 4)]: 'bad' }); sfx('bad'); msg('Nu e mutarea din această linie.', 'no'); later(() => { g.undo(); board.show(g); board.clear(); busy = false; board.enable(l.side); if (!blind || slips > 1) board.arrows([w.slice(0, 4)], 'blue'); }, 800); return; }
-        k++; board.show(g); board.clear(); sfxMove(r, g.status()); if (l.notes[k] && !blind) msg(`<b>${nm(k - 1)}</b> ${l.notes[k]}`); else if (blind) msg('Bine.', 'ok'); turn();
+        k++; board.show(g); board.clear(); sfxMove(r, g.status()); if (l.notes[k] && !blind) msg(`<b>${nm(k - 1)}</b> ${fmtText(l.notes[k])}`); else if (blind) msg('Bine.', 'ok'); turn();
       };
       function fin() {
         board.enable(null); const f = g.fen();

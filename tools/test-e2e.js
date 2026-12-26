@@ -112,6 +112,54 @@ test('aspect: nimic nu iese din ecran, ținte de cel puțin 40 px', async () => 
     await p.evaluate(x => { location.hash = '#/' + x; }, u); await p.waitForTimeout(60); const r = await p.evaluate(() => ({ o: document.documentElement.scrollWidth - innerWidth, s: [...document.querySelectorAll('button,a.btn,a.it,.nav a')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 40).map(b => b.textContent.slice(0, 20)) })); ok(r.o <= 0, `${w} ${u}: depășire ${r.o}`); ok(!r.s.length, `${w} ${u}: mici ${r.s}`); } ok(!p.errs.length, p.errs.join()); if (last) await last.context().close(); last = p; } return last;
 });
 
+// ── Constatările verificatorului independent ──
+const tap = async (p, u) => { for (const s of [u.slice(0, 2), u.slice(2, 4)]) { const r = await sq(p, s).boundingBox(); await p.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); await p.waitForTimeout(60); } };
+const seedCur = (o, moves = []) => ({ seed: { sahist_v8_current: { id: 'x', mode: 'ai', me: 'w', level: 1, moves, hints: 0, undos: 0, date: 1, ...o } } });
+test('atingere: promovarea lasă alegerea piesei, și la negru în doi', async () => {
+  const pick = async (o, u, piece, want) => {
+    const p = await open('#/joaca', { isMobile: true, ...seedCur(o) }); await tap(p, u); await p.waitForTimeout(250); ok(await p.locator('.promo').count() === 1, 'fereastra s-a închis singură'); ok((await cur(p)).moves.length === 0, 'a ales singură');
+    const r = await p.locator(`.promo [aria-label="${piece}"]`).boundingBox(); await p.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); await p.waitForTimeout(80); ok((await cur(p)).moves[0] === want, want); return p;
+  };
+  await pick({ fen: '8/P6k/8/8/8/8/7P/K7 w - - 0 1', mode: '2' }, 'a7a8', 'cal', 'a7a8n');
+  return pick({ fen: 'k7/4p3/8/8/8/8/p7/7K b - - 0 1', mode: '2' }, 'a2a1', 'turn', 'a2a1r');
+});
+test('atingere: regele tras peste turn face rocada', async () => {
+  const p = await open('#/joaca', seedCur({ fen: '4k3/7p/8/8/8/8/7P/R3K2R w KQ - 0 1', mode: '2' })); const a = await sq(p, 'e1').boundingBox(), b = await sq(p, 'a1').boundingBox();
+  await p.mouse.move(a.x + 20, a.y + 20); await p.mouse.down(); await p.mouse.move(b.x + 20, b.y + 20, { steps: 4 }); await p.mouse.up(); ok((await cur(p)).moves[0] === 'e1c1', 'rocada mare'); return p;
+});
+test('date: copii ostile sau greșite nu strică nimic', async () => {
+  const p = await open('#/progres'); let ext = ''; p.on('request', r => { if (!r.url().startsWith(BASE)) ext = r.url(); });
+  const bad = '<meta http-equiv=refresh content="0;url=http://evil.example/">';
+  const r = await p.evaluate(bad => {
+    const f = data => Store.restore(JSON.stringify({ app: 'sahist', data })), g = { id: 'a', mode: 'ai', me: 'w', level: 1, moves: ['e2e4', 'e7e5'], date: 1, result: 'win' };
+    return [f({ settings: { level: 99, theme: bad }, train: { lvl: bad, solved: bad, coord: bad }, base: { win: bad }, games: [{ ...g, acc: { w: bad, b: 1 }, ev: [], mk: [], mined: bad, title: bad }], days: { [bad]: 1 } }), Store.settings.level, Store.train.lvl, Store.games[0].acc === undefined, f({ current: { ...g, level: undefined } }), f({ games: [{ ...g, moves: ['e2e5'] }] })].join();
+  }, bad); ok(r === 'true,1,1,true,false,false', r);
+  for (const h of ['progres', 'probleme', 'joaca']) { await p.goto(BASE + '#/' + h); await p.reload(); await p.waitForTimeout(150); ok(await p.locator('#view meta').count() === 0, 'HTML injectat'); } ok(!ext, ext); await p.waitForSelector('text=Alege adversarul');
+  await p.evaluate(() => { localStorage.setItem('sahist_v8_settings', '{"level":99}'); localStorage.setItem('sahist_v8_current', '{"id":"x","moves":[]}'); }); await p.reload(); await p.waitForSelector('text=Alege adversarul');
+  const q = await p.evaluate(() => { const g = i => ({ id: 'g' + i, mode: 'ai', me: 'w', level: 1, moves: ['e2e4', 'e7e5'], date: 1, result: 'loss', practice: true }); for (let i = 0; i < 90; i++) Store.saveGame(g(i)); return Store.base.loss; }); ok(q === 0, 'exercițiile intră în totaluri'); return p;
+});
+test('date: localStorage blocat sau plin, aplicația merge', async () => {
+  let p; for (const how of ['blocat', 'plin']) {
+    const c = await B.newContext({ serviceWorkers: 'block' }); p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+    await p.addInitScript(h => { if (h === 'blocat') Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('x', 'SecurityError'); } }); else Storage.prototype.setItem = () => { throw new DOMException('x', 'QuotaExceededError'); }; }, how);
+    await p.goto(BASE); await p.click('text=Începe partida'); await mv(p, 'e2e4'); await mine(p); ok(/Nu pot salva/.test(await p.locator('#toast').innerText()), how + ': mesaj'); await p.goto(BASE + '#/progres'); await p.waitForSelector('text=Progresul tău'); ok(!p.errs.length, how + ': ' + p.errs);
+  } return p;
+});
+test('ferestre: dublu clic închide o singură dată; adrese ciudate; notația din lecții', async () => {
+  const p = await open('#/invata'); await p.evaluate(() => { location.hash = '#/progres'; }); await p.click('#gear'); await p.locator('dialog [data-x]').dblclick().catch(() => {}); await p.waitForTimeout(200); ok(p.url().endsWith('progres'), p.url());
+  await p.evaluate(() => { location.hash = '#/constructor'; }); await p.waitForTimeout(100); await p.evaluate(() => { location.hash = '#/invata'; }); await p.waitForSelector('text=Primii pași');
+  const r = await p.evaluate(() => { const t = 'Cg4 greșit din cauza lui Nb5+, apoi Te1. Turnul de pe c1.', a = fmtText(t); Store.set({ notation: 'en' }); return [a === t, fmtText(t)].join('|'); }); ok(r === 'true|Ng4 greșit din cauza lui Bb5+, apoi Re1. Turnul de pe c1.', r); return p;
+});
+test('motor: descărcare întreruptă, răspuns imediat', async () => {
+  const p = await open('#/joaca', seedCur({ level: 5 })); await p.route('**/*.wasm', r => r.abort()); const t = Date.now(); await mv(p, 'e2e4'); await mine(p); ok(Date.now() - t < 8000, 'a durat ' + (Date.now() - t)); return p;
+});
+test('PGN: mai multe partide, notație română, FEN imposibil', async () => {
+  const p = await open(); const r = await p.evaluate(() => {
+    const f = t => { try { const r = Rules.readPGN(t); return [r.game.hist.map(h => h.san).join(' '), r.tags.White || '', r.tags.Result || '', !!r.more].join('/'); } catch (e) { return e.message; } };
+    return [f('[White "A"]\n[Result "1-0"]\n\n1. e4 e5 1-0\n\n[White "C"]\n[Result "0-1"]\n\n1. d4 d5 0-1'), f('1. e4 e5 2. Cf3 Cc6 3. Nb5'), f('1. e4$1 a6 2. e5 d5 3. exd6 e.p. +/- c7xd6'), f('[FEN "8/4p3/8/8/8/8/4P3/4K3 w - - 0 1"]\n\n1. e4')];
+  }); ok(r.join('|') === 'e4 e5/A/1-0/true|e4 e5 Nf3 Nc6 Bb5///false|e4 a6 e5 d5 exd6 cxd6///false|FEN', r.join('|')); return p;
+});
+
 (async () => {
   await new Promise(r => srv.listen(0, r)); BASE = `http://localhost:${srv.address().port}/`; B = await chromium.launch(); const f = process.argv[2]; let bad = 0;
   for (const [n, fn] of T.filter(t => !f || new RegExp(f).test(t[0]))) { const t0 = Date.now(); try { const p = await Promise.race([fn(), new Promise((_, no) => setTimeout(() => no(new Error('peste 60 s')), 60000))]); ok(!p.errs.length, 'eroare JS: ' + p.errs.join(' | ')); console.log('✓', n, ((Date.now() - t0) / 1000).toFixed(1) + 's'); } catch (e) { bad++; console.log('✗', n, '\n   ', e.message.split('\n').slice(0, 4).join('\n    ')); } for (const c of B.contexts()) await c.close(); }

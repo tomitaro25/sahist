@@ -39,7 +39,7 @@ window.LESSONS = [
   ] },
   { id: 'sah-mat', title: 'Șah și mat', piece: 'k', steps: [
     { t: 'Când regele e atacat, e în șah. Trebuie să scape chiar la mutarea asta: fuge, ia piesa care atacă sau pune ceva la mijloc.', fen: '4r2k/8/8/8/8/8/3P1P2/R3K3 w - - 0 1', arrows: ['e8e1'], marks: { e1: 'bad' } },
-    { t: 'Regele alb e în șah de la turn. Ia turnul!', fen: '4r2k/8/8/8/B7/8/3P1P2/4K3 w - - 0 1', play: 'Bxe8', ok: 'Cel mai bun răspuns la șah este să iei atacatorul, dacă poți.' },
+    { t: 'Regele alb e în șah de la turn. Ia turnul!', fen: '4r2k/8/8/8/B7/8/3P1P2/4K3 w - - 0 1', play: 'Bxe8', ok: 'De multe ori cel mai bun răspuns la șah este să iei atacatorul.' },
     { t: 'Dacă regele e în șah și nu mai are nicio scăpare, e mat și partida s-a terminat. Dă mat într-o mutare cu turnul.', fen: '6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1', play: 'Ra8#', ok: 'Mat! Pionii negri își blochează propriul rege.' },
     { t: 'Dă mat cu dama. Regele tău o apără, deci poate sta chiar lângă regele negru.', fen: '6k1/1Q6/6K1/8/8/8/8/8 w - - 0 1', play: 'Qg7#', ok: 'Mat. Regele negru nu are voie să ia dama, fiindcă regele alb o apără.' },
   ] },
@@ -88,7 +88,7 @@ window.LESSONS = [
   ] },
   { id: 'ultima-linie', title: 'Matul pe ultima linie', piece: 'r', steps: [
     { t: 'După rocadă, regele stă în spatele pionilor. Dacă nu are pe unde ieși, un turn pe ultima linie dă mat.', fen: '3r2k1/5ppp/8/8/8/8/5PPP/3RR1K1 w - - 0 1', play: 'Rxd8#', ok: 'Mat. Ca să nu pățești la fel, deschide o ieșire: h3 sau h6.' },
-    { t: 'Aici ultima linie e păzită. Dă dama ca să o deschizi!', fen: '2r3k1/5ppp/8/8/8/8/2Q2PPP/2R3K1 w - - 0 1', play: 'Qxc8#', ok: 'Mat direct: dama era apărată de turn.' },
+    { t: 'Aici ultima linie e păzită. Ia turnul cu dama!', fen: '2r3k1/5ppp/8/8/8/8/2Q2PPP/2R3K1 w - - 0 1', play: 'Qxc8#', ok: 'Mat direct: dama era apărată de turn.' },
     { t: 'Apărătorul poate fi alungat. Mat în două.', fen: '3rr1k1/5ppp/8/8/8/4Q3/5PPP/4R1K1 w - - 0 1', play: 'Qxe8+ Rxe8 Rxe8#', ok: 'Ai sacrificat dama pentru mat. Numără atacatorii și apărătorii ultimei linii.' },
   ] },
   { id: 'mat-sufocat', title: 'Matul sufocat', piece: 'n', steps: [
@@ -129,7 +129,7 @@ window.LESSONS = [
 { id: 'deschideri', title: 'Deschideri', sub: 'Întâi cu explicații, apoi din memorie', openings: true, lessons: [
   { id: 'principii', title: 'Trei reguli de început', piece: 'p', steps: [
     { t: '1. Ocupă centrul. Pune un pion pe e4: deschide drum și nebunului, și damei.', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', play: 'e4', ok: 'Centrul sunt câmpurile e4, d4, e5 și d5.' },
-    { t: '2. Scoate caii și nebunii, fiecare cu o singură mutare. Calul merge spre centru și atacă pionul e5.', fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', play: 'Nf3', ok: 'De pe f3 calul vede d4 și e5. De pe h3 ar fi văzut doar marginea.' },
+    { t: '2. Scoate caii și nebunii, fiecare cu o singură mutare. Calul merge spre centru și atacă pionul e5.', fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', play: 'Nf3', ok: 'De pe f3 calul vede d4 și e5. De pe h3 ar fi văzut mai puțin din centru.' },
     { t: '3. Fă rocada repede, ca regele să fie la adăpost.', fen: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4', play: 'O-O', ok: 'Regele e în siguranță și turnul intră în joc. Dama mai așteaptă: dacă iese prea devreme, e alungată.' },
   ] },
   { id: 'italian-01', title: 'Italiana, linia calmă', side: 'w', line: 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O', notes: { 1: 'Ocupi centrul.', 3: 'Dezvolți calul și ataci pionul e5.', 5: 'Nebunul țintește f7, punctul cel mai slab al negrului: îl apără doar regele.', 7: 'Pregătești d4 și îi faci loc nebunului să se retragă pe c2.', 9: 'Aperi pionul e4 și deschizi drum nebunului de pe c1.', 11: 'Regele e la adăpost. Planul: Te1, Cbd2 și mai târziu d4.' }, about: 'Una dintre cele mai vechi deschideri și cea mai potrivită pentru început: piesele ies firesc.' },

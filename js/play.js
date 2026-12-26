@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const { Game, sqName } = window.Rules, L = Engine.LEVELS;
-  let cur = null, g = null, board = null, root = null, ply = -1, thinking = false, run = 0, done = null, flip = false, warnedFallback = false, hint = 0;
+  let cur = null, g = null, board = null, root = null, ply = -1, thinking = false, run = 0, done = null, flip = false, warnedFallback = false, hint = 0, asking = false;
   const REASON = { mate: 'mat', stalemate: 'pat, nicio mutare permisă', material: 'nu mai sunt piese pentru mat', fifty: '50 de mutări fără captură și fără pion', repetition: 'aceeași poziție de trei ori', resign: 'cedare' };
 
   function restore() {
@@ -36,6 +36,7 @@
     if (st.over) finish(st.kind, st.winner); else { save(); refresh(); reply(); }
   }
   function finish(kind, winner) {
+    if (!cur || done) return;
     run++; thinking = false; cur.moves = g.hist.map(h => h.uci); cur.reason = kind; cur.winner = winner; cur.date = Date.now();
     cur.result = !winner ? 'draw' : cur.mode === '2' ? (winner === 'w' ? 'win' : 'loss') : winner === cur.me ? 'win' : 'loss';
     done = cur; Store.current = null;
@@ -54,10 +55,10 @@
   async function giveHint() {
     if (!myTurn() || ply >= 0 || thinking) return;
     if (hint && hint.uci) { board.marks({}); board.arrows([hint.uci], 'blue'); say('Indiciu: ' + hint.uci.slice(0, 2) + ' ' + hint.uci.slice(2, 4)); return; }
-    const id = run, n = g.hist.length, btn = $('[data-a=hint]', root); btn.disabled = true;
-    const u = await Engine.best(g.fen(), () => id !== run);
+    const id = run, n = g.hist.length, btn = $('[data-a=hint]', root); btn.disabled = true; asking = true; strips(); btn.disabled = true;
+    const u = await Engine.best(g.fen(), () => id !== run); asking = false;
     if (id !== run || n !== g.hist.length || !board) return;
-    btn.disabled = false; if (!u) return; cur.hints++; save(); hint = { uci: u }; board.marks({ [u.slice(0, 2)]: 'hint' });
+    strips(); if (!u) return; cur.hints++; save(); hint = { uci: u }; board.marks({ [u.slice(0, 2)]: 'hint' });
     say('Indiciu: mută piesa de pe ' + u.slice(0, 2)); toast('Mută piesa marcată cu albastru. Apasă încă o dată ca să vezi și unde.');
   }
 
@@ -68,7 +69,7 @@
     let st = '', k = '';
     if (done) st = done.winner === c ? '1' : done.winner ? '0' : '½';
     else if (turn) { k = 'on'; st = thinking && c !== me ? '<span class="think">Se gândește</span>' : g.inCheck() ? 'În șah!' : s.mode === '2' ? 'La mutare' : 'Rândul tău'; if (g.inCheck() && !thinking) k = 'al'; }
-    if (turn && thinking && Engine.state === 'loading') st = '<span class="think">Se descarcă motorul (7 MB) <span id="dl"></span></span>';
+    if (turn && (thinking || asking) && Engine.state === 'loading') st = '<span class="think">Se descarcă motorul (7 MB) <span id="dl"></span></span>';
     return `<div class="av">${pieceSVG(c === 'w' ? p.toUpperCase() : p)}</div><div><b>${name}</b><div class="tk">${cap[c].map(x => pieceSVG(x)).join('')}${diff > 0 ? `<span>+${diff}</span>` : ''}</div></div><div class="st ${k}">${st}</div>`;
   }
   function strips() {
@@ -106,6 +107,7 @@
     f.onsubmit = e => {
       e.preventDefault(); const v = up(); Store.set({ mode: v.mode, level: +v.level, color: v.color });
       begin(v.mode === '2' ? { mode: '2' } : { level: +v.level, me: v.color === 'r' ? (Math.random() < .5 ? 'w' : 'b') : v.color });
+      board.focusNow();
     };
   }
 
@@ -132,7 +134,7 @@
   function drop() { run++; thinking = false; cur = null; done = null; g = null; Store.current = null; draw(); }
 
   restore();
-  Engine.onState((s, p) => { const d = $('#dl'); if (s === 'loading' && d && p) d.textContent = p + '%'; else if (root && cur && thinking) strips(); });
+  Engine.onState((s, p) => { const d = $('#dl'); if (s === 'loading' && d && p) d.textContent = p + '%'; else if (root && cur && (thinking || asking)) { strips(); if (asking) $('[data-a=hint]', root).disabled = true; } });
   window.Play = {
     mount(el) { root = el; draw(); if (cur && !done && !thinking) reply(); return () => { root = null; board = null; }; },
     key(e) { if (!cur || !root) return; const n = ply < 0 ? g.hist.length : ply; if (e.key === 'ArrowLeft') go(n - 1); else if (e.key === 'ArrowRight') go(n + 1); },

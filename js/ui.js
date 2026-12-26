@@ -13,18 +13,21 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
   const fmt = san => (Store.settings.notation === 'ro' ? sanRo(san) : san);
+  /** Mutările din textele lecțiilor sunt scrise în română; aici trec pe notația aleasă. */
+  const EN = { R: 'K', D: 'Q', T: 'R', N: 'B', C: 'N' };
+  const fmtText = t => (Store.settings.notation === 'ro' ? t : t.replace(/\b([RDTNC])(?=[a-h1-8]?x?[a-h][1-8])/g, c => EN[c]));
   /** „1 problemă”, „3 probleme”, „24 de probleme” */
   const nr = (n, one, many) => (n === 1 ? `${n} ${one}` : `${n} ${n === 0 || (n % 100 > 0 && n % 100 < 20) ? '' : 'de '}${many}`);
 
   // ── Ferestre: butonul Înapoi le închide ──
-  const dlg = $('#sheet'); let after = null, sheetOpen = false;
+  const dlg = $('#sheet'); let after = null, sheetOpen = false, closing = false;
   function sheet(title, html) {
     dlg.innerHTML = `<div class="in"><header><h2 id="sheet-t">${title}</h2><button class="ibtn" data-x aria-label="Închide">${icon('x')}</button></header>${html}</div>`;
     if (!sheetOpen) { sheetOpen = true; history.pushState({ sheet: 1 }, ''); dlg.showModal(); }
     $('[data-x]', dlg).onclick = () => closeSheet(); return dlg;
   }
-  function closeSheet(then) { if (!sheetOpen) { if (then) then(); return; } after = then || null; history.back(); }
-  function popped() { if (!sheetOpen) return false; sheetOpen = false; dlg.close(); const f = after; after = null; if (f) f(); return true; }
+  function closeSheet(then) { if (!sheetOpen) { if (then) then(); return; } if (closing) return; closing = true; after = then || null; history.back(); }
+  function popped() { if (!sheetOpen) return false; sheetOpen = closing = false; dlg.close(); const f = after; after = null; if (f) f(); return true; }
   dlg.addEventListener('cancel', e => { e.preventDefault(); closeSheet(); });
   dlg.addEventListener('click', e => { if (e.target === dlg) closeSheet(); });
   function ask(title, text, yes, fn, cls) {
@@ -66,5 +69,5 @@
     for (const u of ucis.slice(0, max || 99)) { const w = g.turn === 'w', n = g.full, r = g.move(u); if (!r) break; out.push((w ? n + '.' : out.length ? '' : n + '…') + fmt(r.san)); }
     return out.join(' ');
   }
-  Object.assign(window, { $, $$, esc, icon, fmt, nr, sheet, closeSheet, sheetPopped: popped, ask, toast, say, speak, moveList, legalFor, lineText });
+  Object.assign(window, { $, $$, esc, icon, fmt, fmtText, nr, sheet, closeSheet, sheetPopped: popped, ask, toast, say, speak, moveList, legalFor, lineText });
 })();

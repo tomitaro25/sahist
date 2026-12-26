@@ -14,7 +14,7 @@
     const h = location.hash, [, p, arg] = h.split('/'); if (off) off(); off = null; const same = lastHash === h; lastHash = h; page = p || 'joaca'; view.innerHTML = '';
     let a; try { a = decodeURIComponent(arg || ''); } catch { a = ''; }
     const R = { joaca: () => Play.mount(view), probleme: () => (a && (a === 'azi' || a === 'mele' || Puzzles.themes[a]) ? Puzzles.runner(view, a) : Puzzles.home(view)), coordonate: () => Puzzles.coords(view), invata: () => Learn.home(view), lectie: () => Learn.lesson(view, a), progres: () => Progress.mount(view), partida: () => Review.mount(view, a) };
-    if (!R[page]) page = 'joaca'; off = R[page]() || null; nav();
+    if (!Object.hasOwn(R, page)) page = 'joaca'; off = R[page]() || null; nav();
     document.title = (NAV.find(n => n[0] === page) || [, , 'Șahist'])[2] + (NAV.some(n => n[0] === page) ? ' · Șahist' : '');
     if (!same) scrollTo(0, 0);
   };

@@ -30,15 +30,16 @@
   /** Descarcă motorul o singură dată, cu progres, și îl păstrează pentru modul offline. */
   async function fetchEngine() {
     if (!('caches' in window) || location.protocol === 'file:') return;
-    try {
-      const c = await caches.open(CACHE);
-      if (!(await c.match(JS))) await c.add(JS);
-      if (await c.match(WASM)) return;
-      const r = await fetch(WASM); if (!r.ok) throw new Error('HTTP ' + r.status);
-      const total = 7295411, rd = r.body.getReader(), parts = []; let got = 0;
-      for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; say('loading', Math.min(99, Math.round(got / total * 100))); }
-      await c.put(WASM, new Response(new Blob(parts), { headers: { 'Content-Type': 'application/wasm' } }));
-    } catch (e) { /* worker-ul încearcă și singur; dacă nu merge, trecem pe motorul local */ }
+    let c; try { c = await caches.open(CACHE); } catch { return; }
+    // Fără rețea și fără copie salvată, eroarea trece mai departe și jucăm imediat contra motorului simplu
+    const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status); return r; };
+    const keep = (u, r) => c.put(u, r).catch(() => { /* fără loc: rămâne doar pentru sesiunea asta */ });
+    if (!(await c.match(JS))) await keep(JS, await get(JS));
+    if (await c.match(WASM)) return;
+    const r = await get(WASM);
+    const total = 7295411, rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; say('loading', Math.min(99, Math.round(got / total * 100))); }
+    await keep(WASM, new Response(new Blob(parts), { headers: { 'Content-Type': 'application/wasm' } }));
   }
 
   function kill() {
@@ -182,5 +183,6 @@
     },
     _local: { localLevel, localBest },
   };
+  addEventListener('online', () => { failed = 0; });
   window.Engine = api;
 })();

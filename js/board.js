@@ -104,13 +104,12 @@
     }
     down(e) {
       if (e.button || !e.isPrimary || e.target.closest('.promo')) return;
-      const i = this.at(e); if (i < 0) return;
+      const i = this.at(e); if (i < 0) return; this.closePromo();
       if (this.o.onTap) { this.o.onTap(sqName(i)); return; }
       if (!this.o.color) return;
       e.preventDefault(); this.setFocus(i, true);
       const was = this.sel;
       if (!this.mineAt(i)) { this.tap(i); return; }
-      // Rocada prin rege → turn, cum sunt obișnuiți unii jucători, trece prin tap()
       if (was >= 0 && was !== i && this.o.legal(was).some(m => m.to === i)) { this.tap(i); return; }
       this.sel = i; this.deco();
       const man = this.pcs.get(i), r = this.sqs.getBoundingClientRect(), s = r.width / 8, x0 = e.clientX, y0 = e.clientY; let go = false, over = -1;
@@ -133,6 +132,9 @@
       if (this.sel >= 0) {
         const ms = this.o.legal(this.sel).filter(m => m.to === i);
         if (ms.length) { const from = this.sel; this.sel = -1; this.deco(); if (ms.length > 1) this.promo(from, i); else this.o.onMove(ms[0].uci, drag); return; }
+        // Regele tras peste turnul propriu face rocada
+        const c = drag && this.view.b[i] && this.view.b[i].toLowerCase() === 'r' && this.view.b[this.sel].toLowerCase() === 'k' && this.o.legal(this.sel).find(m => Math.abs(m.to - this.sel) === 2 && m.to > this.sel === i > this.sel && m.to >> 3 === i >> 3);
+        if (c) { this.sel = -1; this.deco(); this.o.onMove(c.uci, true); return; }
         if (drag) return;
       }
       this.sel = this.mineAt(i) && this.sel !== i ? i : -1; this.deco();
@@ -142,6 +144,9 @@
       const [x, y] = this.pos(to), white = to < 8, box = document.createElement('div');
       box.className = 'promo'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Alege piesa în care se transformă pionul');
       box.style.left = Math.min(x, 7) * 12.5 + '%'; box.style[y === 0 ? 'top' : 'bottom'] = '0';
+      // Atingerea care a deschis fereastra nu are voie să și aleagă: contează doar o apăsare începută aici sau tastatura
+      let armed = false; box.addEventListener('pointerdown', () => { armed = true; });
+      box.addEventListener('click', e => { if (!armed && e.detail) { e.stopPropagation(); e.preventDefault(); } }, true);
       for (const t of 'qnrb') {
         const b = document.createElement('button'); b.type = 'button'; b.innerHTML = pieceSVG(white ? t.toUpperCase() : t); b.setAttribute('aria-label', NAME[t]);
         b.onclick = () => { this.closePromo(); this.o.onMove(sqName(from) + sqName(to) + t); }; box.append(b);
@@ -151,6 +156,8 @@
     }
     closePromo() { if (this.pbox) { this.pbox.remove(); this.pbox = null; } }
     setFocus(i, quiet) { this.sq[this.focus].tabIndex = -1; this.focus = i; this.sq[i].tabIndex = 0; if (!quiet) this.sq[i].focus(); }
+    /** Focusul pe tablă, după un buton care a dispărut. */
+    focusNow() { this.sq[this.focus].focus({ preventScroll: true }); }
     key(e) {
       if (e.target.closest('.promo')) { if (e.key === 'Escape') { this.closePromo(); this.sq[this.focus].focus(); e.stopPropagation(); } return; }
       const D = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];

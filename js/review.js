@@ -35,6 +35,7 @@
     for (let i = 0; i < rec.moves.length; i++) {
       if (rec.mk[i] < 2 || fens[i].split(' ')[1] !== rec.me || !rec.ev[i].b) continue;
       const r = await Engine.search(fens[i], { depth: 13, multipv: 2, dead }); if (!r) return 0; if (!r[0]) continue;
+      if (r[0].pv[0] === rec.moves[i]) continue;
       if (r[1] && win(r[0].cp) - win(r[1].cp) < 12) continue;
       out.push({ id: `${rec.id}-${i}`, fen: fens[i], last: i ? rec.moves[i - 1] : '', line: [r[0].pv[0]], was: rec.moves[i] });
     }

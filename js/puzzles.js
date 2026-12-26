@@ -77,10 +77,10 @@
       tx.innerHTML = `<h1>${t}</h1><p><b>${lineText(p.fen, p.line)}</b></p><p class="dim">${T[p.theme] || 'Din partidele tale'}. ${first ? '' : 'Problema revine mâine.'}${up > 0 ? ` <b style="color:var(--good)">Ai urcat la nivelul ${Store.train.lvl}.</b>` : ''}</p>
         <button class="btn pri wide" data-n>${n + 1 < list.length ? 'Următoarea' : 'Vezi rezultatul'}</button><div class="row-b"><button class="btn" data-r>${icon('redo')}Încă o dată</button><button class="btn" data-p>Joacă de aici</button></div>`;
       say(t); const b = $('[data-n]', tx); b.onclick = next; b.focus({ preventScroll: true });
-      $('[data-r]', tx).onclick = () => { replay = true; load(); };
+      $('[data-r]', tx).onclick = () => { replay = true; load(); board.focusNow(); };
       $('[data-p]', tx).onclick = () => { const s = new Game(p.fen); Play.from(p.fen, s.turn); };
     }
-    const next = () => { replay = false; if (++n < list.length) load(); else finish(); };
+    const next = () => { replay = false; if (++n < list.length) { load(); board.focusNow(); } else finish(); };
     function finish() {
       const ok = res.filter(Boolean).length; board.enable(null); sfx('end');
       tx.innerHTML = `<h1>${ok} din ${list.length} din prima</h1><p>${ok === list.length ? 'Fără greșeală!' : `${nr(list.length - ok, 'problemă revine', 'probleme revin')} mâine.`} ${Store.streak() > 1 ? `Te antrenezi de ${nr(Store.streak(), 'zi', 'zile')} la rând.` : ''}</p><button class="btn pri wide" data-m>Încă zece</button><a class="btn wide" href="#/probleme">Gata pe azi</a>`;

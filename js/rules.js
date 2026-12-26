@@ -275,27 +275,51 @@
     }
   }
 
-  /** Extrage mutările dintr-un text PGN. Aruncă o eroare cu mutarea care nu se potrivește. */
+  /** O poziție care se poate juca: câte un rege, fără pioni pe margini, iar cine nu mută nu e în șah. */
+  function validFen(fen) {
+    try {
+      if (typeof fen !== 'string' || fen.length > 120 || !/^[pnbrqkPNBRQK1-8/]+ [wb]( (-|K?Q?k?q?)( (-|[a-h][36])( \d+){0,2})?)?$/.test(fen.trim())) return false;
+      const g = new Game(fen), n = c => g.b.filter(p => p === c).length;
+      return g.b.length === 64 && n('K') === 1 && n('k') === 1 && !g.b.some((p, i) => p && 'pP'.includes(p) && (i < 8 || i > 55)) && !g.attacked(g.king(other(g.turn)), g.turn);
+    } catch { return false; }
+  }
+
+  /** Extrage prima partidă dintr-un text PGN: { game, tags, more }. Aruncă o eroare cu mutarea care nu se potrivește. */
   function readPGN(txt) {
     const tags = {};
-    const body = txt.replace(/^\s*\[(\w+)\s+"([^"]*)"\]\s*$/gm, (_, k, v) => { tags[k] = v; return ''; });
-    let s = body.replace(/\{[^}]*\}/g, ' ').replace(/;[^\n]*/g, ' ');
+    let s = txt.replace(/[\u200b-\u200d\u2060\ufeff]/g, '').replace(/[\u00a0\u202f]/g, ' ').replace(/\r\n?/g, '\n').replace(/[‐-―−]/g, '-').replace(/…/g, '...').replace(/^%.*$/gm, '');
+    // Etichetele se citesc doar din antetul primei partide
+    for (let m; (m = s.match(/^\s*\[(\w+)\s+"((?:[^"\\]|\\.)*)"\s*\]/)); s = s.slice(m[0].length)) tags[m[1]] = m[2].replace(/\\(.)/g, '$1');
+    s = s.replace(/\{[^}]*(\}|$)/g, ' ').replace(/;[^\n]*/g, ' ');
     while (/\([^()]*\)/.test(s)) s = s.replace(/\([^()]*\)/g, ' ');
-    const g = new Game(tags.FEN || START);
-    for (let t of s.split(/\s+/)) {
-      t = t.replace(/^\d+\.+/, '');
-      if (!t || /^\$\d+$/.test(t) || /^\d+$/.test(t)) continue;
-      if (/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t)) break;
-      const m = g.parse(t);
-      if (!m) { const e = new Error(t); e.ply = g.hist.length; throw e; }
-      g.move(m);
+    const next = s.search(/^\s*\[\w+\s+"/m); let more = next >= 0; if (more) s = s.slice(0, next);
+    const list = []; let ended = false;
+    for (let t of s.replace(/\$\d+/g, ' ').split(/\s+/)) {
+      if (/^(1-0|0-1|1\/2-1\/2|½-½|\*)$/.test(t)) { ended = true; if (!tags.Result) tags.Result = t === '½-½' ? '1/2-1/2' : t; continue; }
+      t = t.replace(/^\d+\.+/, '').replace(/^\.+/, '').replace(/e\.?p\.?$/, '');
+      if (!t || /^\d+$/.test(t) || /^[-+=/!?±∓⩲⩱∞□]+$/.test(t)) continue;
+      if (ended) { more = true; break; } list.push(t);
     }
-    return { game: g, tags };
+    if (tags.FEN && !validFen(tags.FEN)) throw new Error('FEN');
+    const EN = { R: 'K', D: 'Q', T: 'R', N: 'B', C: 'N' };
+    const play = ro => {
+      const g = new Game(tags.FEN || START);
+      for (const t of list) {
+        const x = ro ? t.replace(/[RDTNC]/g, c => EN[c]) : t, long = x.match(/^[KQRBN]?([a-h][1-8])[-x]?([a-h][1-8])=?([QRBNqrbn]?)[+#!?]*$/);
+        const m = g.parse(x) || (long && g.find(long[1] + long[2] + long[3].toLowerCase()));
+        if (!m) { const e = new Error(t); e.ply = g.hist.length; throw e; }
+        g.move(m);
+      }
+      return { game: g, tags, more };
+    };
+    // Literele C, D și T există doar în notația românească
+    const ro = list.some(t => /^[CDT][a-h1-8x]/.test(t));
+    try { return play(ro); } catch (e) { try { return play(!ro); } catch { throw e; } }
   }
 
   const LETTERS = { K: 'R', Q: 'D', R: 'T', B: 'N', N: 'C' };
   /** Notația românească: Nf3 → Cf3. */
   const sanRo = s => s.replace(/[KQRBN]/g, c => LETTERS[c]);
 
-  root.Rules = { Game, START, sqName, sqIdx, colorOf, other, uci, readPGN, sanRo };
+  root.Rules = { Game, START, validFen, sqName, sqIdx, colorOf, other, uci, readPGN, sanRo };
 })(typeof module !== 'undefined' ? module.exports : window);

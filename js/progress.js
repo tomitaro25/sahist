@@ -30,7 +30,7 @@
       const g = r.game, t = r.tags; if (g.hist.length < 2) { er.textContent = 'Nu am găsit mutări în text.'; return; }
       const me = $('[name=m]:checked', d).value || null, w = t.Result === '1-0' ? 'w' : t.Result === '0-1' ? 'b' : null, st = g.status(), win = w || st.winner, over = win || t.Result === '1/2-1/2' || st.over;
       const rec = { id: 'i' + Date.now().toString(36), mode: 'pgn', imported: true, me, moves: g.hist.map(h => h.uci), date: Date.now(), winner: win, result: !over ? null : !win ? 'draw' : (me ? win === me : win === 'w') ? 'win' : 'loss', title: t.White && t.Black && t.White !== '?' ? `${t.White} – ${t.Black}`.slice(0, 80) : 'Partidă adăugată' };
-      if (t.FEN) rec.fen = t.FEN; Store.saveGame(rec); closeSheet(() => { location.hash = '#/partida/' + rec.id; });
+      if (t.FEN) rec.fen = t.FEN.trim(); if (r.more) toast('Textul are mai multe partide. Am luat-o pe prima.'); Store.saveGame(rec); closeSheet(() => { location.hash = '#/partida/' + rec.id; });
     };
   }
   window.Progress = { mount };
